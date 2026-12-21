@@ -1,560 +1,120 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Guru — Amrul Amin, S.Pd., Gr. | SMA Negeri 16 Buton</title>
-  <style>
-    :root {
-      --blue-900: #0b3c6d;
-      --blue-700: #1565c0;
-      --blue-500: #1e88e5;
-      --blue-100: #e3f2fd;
-      --bg: #f4f8fc;
-      --surface: #ffffff;
-      --surface-soft: #f8fbff;
-      --border: #cfe0f5;
-      --text: #0f2942;
-      --muted: #52708d;
-      --ok-bg: #e8f5e9;
-      --ok-text: #1b5e20;
-      --bad-bg: #ffebee;
-      --bad-text: #b71c1c;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .hidden { display: none !important; }
-
-    /* Login */
-    #loginScreen {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(160deg, var(--blue-900) 0%, var(--blue-700) 55%, var(--blue-500) 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .login-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 400px;
-      padding: 30px 24px;
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(11, 60, 109, 0.28);
-    }
-    .avatar-wrap {
-      width: 88px;
-      height: 88px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--blue-500);
-      background: var(--blue-100);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      color: var(--blue-900);
-      font-size: 1.5rem;
-    }
-    .avatar-wrap img, .avatar-sm img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .avatar-sm {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid var(--blue-500);
-      background: var(--blue-100);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      color: var(--blue-900);
-      flex-shrink: 0;
-    }
-    .login-card h2 { margin: 0; color: var(--blue-900); font-size: 1.3rem; }
-    .login-card p { margin: 6px 0 16px; color: var(--muted); font-size: 0.88rem; }
-    .login-error { color: var(--bad-text); font-size: 0.84rem; min-height: 20px; margin-bottom: 8px; }
-
-    /* Layout */
-    .app-wrap { display: flex; min-height: 100vh; }
-    aside {
-      width: 270px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex-shrink: 0;
-    }
-    .brand {
-      background: linear-gradient(135deg, var(--blue-900), var(--blue-700));
-      color: #fff;
-      padding: 16px;
-      border-radius: 14px;
-    }
-    .brand h2 { margin: 0; font-size: 1.05rem; }
-    .brand small { opacity: 0.9; font-size: 0.8rem; }
-
-    .profile-side {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-soft);
-    }
-    .profile-side strong { display: block; font-size: 0.88rem; color: var(--blue-900); }
-    .profile-side small { color: var(--muted); font-size: 0.76rem; }
-
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav-btn:hover { background: var(--blue-100); }
-    .nav-btn.active {
-      background: var(--blue-100);
-      border-color: var(--border);
-      color: var(--blue-900);
-    }
-
-    main { flex: 1; padding: 24px; max-width: 1120px; width: 100%; margin: 0 auto; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .card h3 { margin: 0 0 10px; color: var(--blue-900); }
-
-    .grid { display: grid; gap: 10px; }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 0.92rem;
-    }
-    .btn {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--blue-900);
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--blue-700);
-      border-color: var(--blue-700);
-      color: #fff;
-    }
-    .btn-danger {
-      background: var(--bad-bg);
-      border-color: #f5c2c7;
-      color: var(--bad-text);
-    }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
-    th { background: var(--surface-soft); color: var(--blue-900); }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-bad { background: var(--bad-bg); color: var(--bad-text); }
-
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 820px) {
-      .app-wrap { flex-direction: column; }
-      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-    }
-  </style>
-</head>
-<body>
-  <!-- LOGIN -->
-  <div id="loginScreen">
-    <div class="login-card">
-      <div class="avatar-wrap">
-        <img src="foto-profil.jpeg" alt="Foto Profil Amrul Amin" onerror="this.remove(); this.parentElement.textContent='AA';" />
-      </div>
-      <h2>Portal Guru</h2>
-      <p>Amrul Amin, S.Pd., Gr. — SMA Negeri 16 Buton</p>
-      <input type="password" id="loginPassword" placeholder="Masukkan sandi..." />
-      <div class="login-error" id="loginError"></div>
-      <button class="btn btn-primary" style="width:100%;" id="btnLogin">Masuk ke Portal</button>
-      <small style="display:block;margin-top:12px;color:var(--muted);">Sandi bawaan: <strong>sman16</strong></small>
+<template id="tplPerangkatAjar">
+  <div class="card" style="margin-bottom:16px;">
+    <h3>Input Perangkat Ajar (Lokal Storage)</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;">
+      <input id="paJudul" type="text" placeholder="Judul (mis. Modul Ajar Biologi Kelas X)" />
+      <select id="paJenis">
+        <option value="Modul Ajar">Modul Ajar</option>
+        <option value="ATP">ATP</option>
+        <option value="Kisi-Kisi & Kartu Soal">Kisi-Kisi & Kartu Soal</option>
+        <option value="RPP / Jurnal BK">RPP / Jurnal BK</option>
+      </select>
+      <input id="paMapel" type="text" placeholder="Mapel (Biologi / PJOK / B. Indo / BK)" />
+      <input id="paLink" type="url" placeholder="Link Drive / GitHub (opsional)" />
     </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button id="paSimpan" type="button" class="btn btn-primary">Simpan ke Lokal Storage</button>
+      <button id="paExport" type="button" class="btn">Export JSON</button>
+    </div>
+    <div id="paDaftar" style="margin-top:14px;display:grid;gap:8px;"></div>
   </div>
+</template>
 
-  <!-- APP -->
-  <div class="app-wrap hidden" id="appMain">
-    <aside>
-      <div class="brand">
-        <h2>Portal Guru</h2>
-        <small>SMA Negeri 16 Buton</small>
-      </div>
-      <div class="profile-side">
-        <div class="avatar-sm">
-          <img src="foto-profil.jpeg" alt="Foto Profil" onerror="this.remove(); this.parentElement.textContent='AA';" />
-        </div>
-        <div>
-          <strong>Amrul Amin, S.Pd., Gr.</strong>
-          <small>PORTAL-GURU-SMAN16BUTON</small>
-        </div>
-      </div>
+<script>
+(function () {
+  const STORAGE_KEY = "sman16_perangkat_ajar_v1";
 
-      <button class="nav-btn active" data-tab="nilai">Rekap Nilai & Kehadiran</button>
-      <button class="nav-btn" data-tab="perangkat">Perangkat Ajar</button>
-      <button class="nav-btn" data-tab="profil">Profil & Jadwal</button>
-      <button class="btn btn-danger" id="btnLogout" style="margin-top:auto;">Keluar</button>
-    </aside>
-
-    <main>
-      <!-- TAB NILAI -->
-      <section id="tab-nilai" class="tab-panel">
-        <div class="card">
-          <h3>Input Nilai Siswa (15% Tugas + 25% UH + 25% UTS + 35% UAS)</h3>
-          <div class="grid grid-2" style="margin-bottom:10px;">
-            <input id="sNama" placeholder="Nama Siswa" />
-            <input id="sKelas" placeholder="Kelas (mis. X IPA 1)" />
-          </div>
-          <div class="grid grid-4">
-            <input id="sHadir" type="number" min="0" max="100" placeholder="Kehadiran (%)" />
-            <input id="sTugas" type="number" min="0" max="100" placeholder="Tugas (15%)" />
-            <input id="sUH" type="number" min="0" max="100" placeholder="UH (25%)" />
-            <input id="sUTS" type="number" min="0" max="100" placeholder="UTS (25%)" />
-          </div>
-          <div class="grid grid-2" style="margin-top:10px;">
-            <input id="sUAS" type="number" min="0" max="100" placeholder="UAS (35%)" />
-            <div class="row-actions" style="margin-top:0;">
-              <button class="btn btn-primary" id="btnTambahNilai">Simpan Nilai</button>
-              <button class="btn" id="btnExportCSV">Download Rapor (CSV)</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Daftar Nilai Siswa</h3>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nama</th><th>Kelas</th><th>Hadir</th><th>Tugas</th><th>UH</th><th>UTS</th><th>UAS</th><th>Nilai Akhir</th><th>Status (≥75%)</th><th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyNilai"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB PERANGKAT AJAR (LOCALSTORAGE) -->
-      <section id="tab-perangkat" class="tab-panel hidden">
-        <div class="card">
-          <h3>Input Perangkat Ajar (Tersimpan di localStorage)</h3>
-          <div class="grid grid-2">
-            <input id="paJudul" placeholder="Judul (mis. Modul Ajar Biologi Kelas X)" />
-            <select id="paJenis">
-              <option value="Modul Ajar">Modul Ajar</option>
-              <option value="ATP">ATP</option>
-              <option value="Kisi-Kisi & Kartu Soal">Kisi-Kisi & Kartu Soal</option>
-              <option value="RPP / Jurnal BK">RPP / Jurnal BK</option>
-            </select>
-            <input id="paMapel" placeholder="Mapel (Biologi / PJOK / Bahasa Indonesia / BK)" />
-            <input id="paLink" placeholder="Link File / Catatan (opsional)" />
-          </div>
-          <textarea id="paCatatan" rows="2" placeholder="Ringkasan capaian / semester..." style="margin-top:10px;"></textarea>
-          <div class="row-actions">
-            <button class="btn btn-primary" id="btnSimpanPA">Simpan Perangkat Ajar</button>
-            <button class="btn" id="btnExportJSON">Export JSON</button>
-            <label class="btn" style="cursor:pointer;">
-              Import JSON <input type="file" id="fileImportJSON" accept="application/json" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Arsip Perangkat Ajar</h3>
-          <div id="listPA" class="grid"></div>
-        </div>
-      </section>
-
-      <!-- TAB PROFIL & JADWAL -->
-      <section id="tab-profil" class="tab-panel hidden">
-        <div class="card">
-          <div class="profile-header">
-            <div class="avatar-sm" style="width:72px;height:72px;">
-              <img src="foto-profil.jpeg" alt="Foto Profil" onerror="this.remove(); this.parentElement.textContent='AA';" />
-            </div>
-            <div>
-              <h3 style="margin:0;">Amrul Amin, S.Pd., Gr.</h3>
-              <small style="color:var(--muted);">SMA Negeri 16 Buton • Repo: PORTAL-GURU-SMAN16BUTON</small>
-            </div>
-          </div>
-          <div class="grid grid-2">
-            <input type="password" id="newPass" placeholder="Sandi login baru..." />
-            <button class="btn btn-primary" id="btnUbahSandi">Ubah Sandi Login</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Jadwal Mengajar</h3>
-          <div class="grid grid-2" style="margin-bottom:10px;">
-            <select id="jHari">
-              <option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option>
-            </select>
-            <input id="jJam" placeholder="Jam (mis. 07.30 - 09.00)" />
-            <input id="jMapel" placeholder="Mata Pelajaran" />
-            <button class="btn btn-primary" id="btnTambahJadwal">Tambah Jadwal</button>
-          </div>
-          <table>
-            <thead><tr><th>Hari</th><th>Jam</th><th>Mata Pelajaran</th><th>Aksi</th></tr></thead>
-            <tbody id="tbodyJadwal"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    const KEY_PASS = "sman16_pass_v1";
-    const KEY_NILAI = "sman16_nilai_v1";
-    const KEY_PA = "sman16_perangkat_ajar_v1";
-    const KEY_JADWAL = "sman16_jadwal_v1";
-
-    const getPass = () => localStorage.getItem(KEY_PASS) || "sman16";
-    const loadJSON = (k, def) => {
-      try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(def)); }
-      catch { return def; }
-    };
-    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
-    // Auth
-    const loginScreen = document.getElementById("loginScreen");
-    const appMain = document.getElementById("appMain");
-    const loginPassword = document.getElementById("loginPassword");
-    const loginError = document.getElementById("loginError");
-
-    function doLogin() {
-      if (loginPassword.value === getPass()) {
-        sessionStorage.setItem("sman16_auth", "1");
-        loginScreen.classList.add("hidden");
-        appMain.classList.remove("hidden");
-        loginError.textContent = "";
-        renderAll();
-      } else {
-        loginError.textContent = "Sandi salah. Sandi bawaan: sman16";
-      }
+  function loadItems() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch {
+      return [];
     }
-    document.getElementById("btnLogin").addEventListener("click", doLogin);
-    loginPassword.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      sessionStorage.removeItem("sman16_auth");
-      location.reload();
-    });
+  }
 
-    // Tabs
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const t = btn.dataset.tab;
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-        document.getElementById("tab-" + t).classList.remove("hidden");
-      });
-    });
+  function saveItems(items) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
 
-    // Nilai
-    function renderNilai() {
-      const data = loadJSON(KEY_NILAI, []);
-      const tb = document.getElementById("tbodyNilai");
-      tb.innerHTML = data.map((d, i) => {
-        const na = (d.tugas * 0.15 + d.uh * 0.25 + d.uts * 0.25 + d.uas * 0.35).toFixed(2);
-        const lulus = d.hadir >= 75;
-        return `<tr>
-          <td>${d.nama}</td><td>${d.kelas}</td><td>${d.hadir}%</td>
-          <td>${d.tugas}</td><td>${d.uh}</td><td>${d.uts}</td><td>${d.uas}</td>
-          <td><strong>${na}</strong></td>
-          <td><span class="badge ${lulus ? "badge-ok" : "badge-bad"}">${lulus ? "Memenuhi" : "Kurang"}</span></td>
-          <td><button class="btn" onclick="hapusNilai(${i})">Hapus</button></td>
-        </tr>`;
-      }).join("") || `<tr><td colspan="10">Belum ada data nilai.</td></tr>`;
+  function findTargetContainer() {
+    return (
+      document.getElementById("paMount") ||
+      document.querySelector('[data-tab="perangkat"], #tab-perangkat, #perangkatAjar') ||
+      document.querySelector("main")
+    );
+  }
+
+  function renderList(container) {
+    const listEl = container.querySelector("#paDaftar");
+    if (!listEl) return;
+    const items = loadItems();
+    if (!items.length) {
+      listEl.innerHTML = "<p style='opacity:.75;margin:0;'>Belum ada perangkat ajar di localStorage.</p>";
+      return;
     }
-    window.hapusNilai = (i) => {
-      const data = loadJSON(KEY_NILAI, []).filter((_, idx) => idx !== i);
-      saveJSON(KEY_NILAI, data);
-      renderNilai();
-    };
-    document.getElementById("btnTambahNilai").addEventListener("click", () => {
-      const nama = document.getElementById("sNama").value.trim();
-      const kelas = document.getElementById("sKelas").value.trim() || "-";
-      const hadir = Number(document.getElementById("sHadir").value || 0);
-      const tugas = Number(document.getElementById("sTugas").value || 0);
-      const uh = Number(document.getElementById("sUH").value || 0);
-      const uts = Number(document.getElementById("sUTS").value || 0);
-      const uas = Number(document.getElementById("sUAS").value || 0);
-      if (!nama) return alert("Isi nama siswa dulu.");
-      const data = loadJSON(KEY_NILAI, []);
-      data.push({ nama, kelas, hadir, tugas, uh, uts, uas });
-      saveJSON(KEY_NILAI, data);
-      ["sNama","sKelas","sHadir","sTugas","sUH","sUTS","sUAS"].forEach((id) => document.getElementById(id).value = "");
-      renderNilai();
-    });
-    document.getElementById("btnExportCSV").addEventListener("click", () => {
-      const data = loadJSON(KEY_NILAI, []);
-      const rows = [["Nama","Kelas","Kehadiran","Tugas","UH","UTS","UAS","Nilai Akhir","Status"]];
-      data.forEach((d) => {
-        const na = (d.tugas * 0.15 + d.uh * 0.25 + d.uts * 0.25 + d.uas * 0.35).toFixed(2);
-        rows.push([d.nama, d.kelas, d.hadir, d.tugas, d.uh, d.uts, d.uas, na, d.hadir >= 75 ? "Memenuhi" : "Kurang"]);
-      });
-      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "rapor-sman16.csv";
-      a.click();
-    });
-
-    // Perangkat Ajar (localStorage)
-    function renderPA() {
-      const items = loadJSON(KEY_PA, []);
-      const box = document.getElementById("listPA");
-      if (!items.length) {
-        box.innerHTML = "<small style='color:var(--muted);'>Belum ada perangkat ajar tersimpan di localStorage.</small>";
-        return;
-      }
-      box.innerHTML = items.map((it, i) => `
-        <div class="card" style="margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    listEl.innerHTML = items
+      .map(
+        (it, idx) => `
+        <div style="border:1px solid var(--border,#cbd5e1);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             <strong>${it.judul}</strong>
-            <div style="font-size:.85rem;color:var(--muted);">${it.jenis} • ${it.mapel}${it.link ? ` • <a href="${it.link}" target="_blank" rel="noopener">Buka Link</a>` : ""}</div>
-            ${it.catatan ? `<div style="font-size:.85rem;margin-top:4px;">${it.catatan}</div>` : ""}
+            <div style="font-size:.85rem;opacity:.8;">${it.jenis} • ${it.mapel}${it.link ? ` • <a href="${it.link}" target="_blank" rel="noopener">Buka File</a>` : ""}</div>
           </div>
-          <button class="btn" onclick="hapusPA(${i})">Hapus</button>
-        </div>
-      `).join("");
-    }
-    window.hapusPA = (i) => {
-      saveJSON(KEY_PA, loadJSON(KEY_PA, []).filter((_, idx) => idx !== i));
-      renderPA();
-    };
-    document.getElementById("btnSimpanPA").addEventListener("click", () => {
-      const judul = document.getElementById("paJudul").value.trim();
-      const jenis = document.getElementById("paJenis").value;
-      const mapel = document.getElementById("paMapel").value.trim() || "Umum";
-      const link = document.getElementById("paLink").value.trim();
-      const catatan = document.getElementById("paCatatan").value.trim();
-      if (!judul) return alert("Isi judul perangkat ajar dulu.");
-      const items = loadJSON(KEY_PA, []);
-      items.unshift({ judul, jenis, mapel, link, catatan, savedAt: new Date().toISOString() });
-      saveJSON(KEY_PA, items);
-      ["paJudul","paMapel","paLink","paCatatan"].forEach((id) => document.getElementById(id).value = "");
-      renderPA();
+          <button type="button" data-del="${idx}" class="btn">Hapus</button>
+        </div>`
+      )
+      .join("");
+
+    listEl.querySelectorAll("[data-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.getAttribute("data-del"));
+        const next = loadItems().filter((_, idx) => idx !== i);
+        saveItems(next);
+        renderList(container);
+      });
     });
-    document.getElementById("btnExportJSON").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(loadJSON(KEY_PA, []), null, 2)], { type: "application/json" });
+  }
+
+  function mountWidget() {
+    const target = findTargetContainer();
+    const tpl = document.getElementById("tplPerangkatAjar");
+    if (!target || !tpl || target.querySelector("#paSimpan")) return;
+
+    target.prepend(tpl.content.cloneNode(true));
+
+    target.querySelector("#paSimpan").addEventListener("click", () => {
+      const judul = target.querySelector("#paJudul").value.trim();
+      const jenis = target.querySelector("#paJenis").value;
+      const mapel = target.querySelector("#paMapel").value.trim() || "Umum";
+      const link = target.querySelector("#paLink").value.trim();
+      if (!judul) return;
+
+      const items = loadItems();
+      items.unshift({ judul, jenis, mapel, link, savedAt: new Date().toISOString() });
+      saveItems(items);
+
+      target.querySelector("#paJudul").value = "";
+      target.querySelector("#paLink").value = "";
+      renderList(target);
+    });
+
+    target.querySelector("#paExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadItems(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = "perangkat-ajar-sman16.json";
       a.click();
-    });
-    document.getElementById("fileImportJSON").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed)) return alert("Format JSON tidak valid.");
-          saveJSON(KEY_PA, parsed);
-          renderPA();
-        } catch { alert("Gagal membaca file JSON."); }
-      };
-      reader.readAsText(file);
+      URL.revokeObjectURL(url);
     });
 
-    // Jadwal & Sandi
-    function renderJadwal() {
-      const items = loadJSON(KEY_JADWAL, [{ hari: "Senin", jam: "07.30 - 09.00", mapel: "Biologi" }]);
-      document.getElementById("tbodyJadwal").innerHTML = items.map((j, i) => `
-        <tr><td>${j.hari}</td><td>${j.jam}</td><td>${j.mapel}</td><td><button class="btn" onclick="hapusJadwal(${i})">Hapus</button></td></tr>
-      `).join("");
-    }
-    window.hapusJadwal = (i) => {
-      saveJSON(KEY_JADWAL, loadJSON(KEY_JADWAL, []).filter((_, idx) => idx !== i));
-      renderJadwal();
-    };
-    document.getElementById("btnTambahJadwal").addEventListener("click", () => {
-      const hari = document.getElementById("jHari").value;
-      const jam = document.getElementById("jJam").value.trim();
-      const mapel = document.getElementById("jMapel").value.trim();
-      if (!jam || !mapel) return alert("Lengkapi jam dan mata pelajaran.");
-      const items = loadJSON(KEY_JADWAL, []);
-      items.push({ hari, jam, mapel });
-      saveJSON(KEY_JADWAL, items);
-      document.getElementById("jJam").value = "";
-      document.getElementById("jMapel").value = "";
-      renderJadwal();
-    });
-    document.getElementById("btnUbahSandi").addEventListener("click", () => {
-      const p = document.getElementById("newPass").value.trim();
-      if (p.length < 4) return alert("Minimal 4 karakter.");
-      localStorage.setItem(KEY_PASS, p);
-      document.getElementById("newPass").value = "";
-      alert("Sandi login berhasil diubah.");
-    });
+    renderList(target);
+  }
 
-    function renderAll() { renderNilai(); renderPA(); renderJadwal(); }
-    if (sessionStorage.getItem("sman16_auth") === "1") {
-      loginScreen.classList.add("hidden");
-      appMain.classList.remove("hidden");
-      renderAll();
-    }
-  </script>
-</body>
-</html>
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountWidget);
+  } else {
+    mountWidget();
+  }
+})();
+</script>
